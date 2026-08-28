@@ -25,7 +25,8 @@ jobs:
       - name: Update package version
         run: |
           node -e "let pkg=require('./package.json'); \
-            pkg.version += '.${{ github.run_number }}'; \
+            let [major, minor] = pkg.version.split('.'); \
+            pkg.version = major + '.' + minor + '.${{ github.run_number }}'; \
             require('fs').writeFileSync('package.json', JSON.stringify(pkg, null, 2));"        
 
       - name: Read package version
