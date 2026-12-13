@@ -43,7 +43,7 @@
 
             {{#if resume.basics.url~}}
             <div class="contact centered">
-                <a href="https://{{resume.basics.url}}">{{resume.basics.url}}</a>
+                <a href="{{withScheme resume.basics.url}}">{{resume.basics.url}}</a>
             </div>
             {{~/if}}
 

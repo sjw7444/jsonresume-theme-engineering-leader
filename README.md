@@ -10,7 +10,7 @@ It handles locations of jobs and allows for nested bullets but it renders dates 
 
 This theme is available on NPM as [jsonresume-theme-engineering-leader](https://www.npmjs.com/package/jsonresume-theme-engineering-leader) and can be installed by running `npm install jsonresume-theme-engineering-leader`.
 
-If you are building your resume from a resume.json file and resume-cli then simply run `resume export --theme engineering-leader`.
+If you are building your resume from a resume.json file with [resumed](https://github.com/rbardini/resumed), run `resumed render resume.json --theme jsonresume-theme-engineering-leader` (or `resumed export ...` for a PDF). It also still works with `resume-cli`: `resume export --theme engineering-leader`.
 
 ## Example Resume
 
@@ -22,7 +22,7 @@ If you are building your resume from a resume.json file and resume-cli then simp
 
 ## Getting started with Development
 
-To get started with theme development, this is what you'll need:
+To get started with theme development, this is what you'll need (Node 24 or newer, see `.nvmrc`):
 
 - [node.js](http://howtonode.org/how-to-install-nodejs)
 - [npm](http://howtonode.org/introduction-to-npm)
@@ -47,19 +47,17 @@ We need to install the dependencies:
 npm install
 ```
 
-## PDF Export
+## Rendering and PDF Export
 
-To export your resume, you can run the following command below. This will automatically create a `resume.pdf` file within your current directory:
-
-```bash
-npm run export
-```
-
-If you want to see or modify an example, this project is configured to export a resume from the `examples` folder just by running vscode f5.
+Development uses [resumed](https://github.com/rbardini/resumed) and the example resume in `examples/`:
 
 ```bash
-resume export --resume examples/example-resume.json --theme . examples/example-resume.html
+npm test                # smoke-test the theme against the example resume
+npm run export-html     # writes examples/example-resume.html
+npm run export-pdf      # writes examples/example-resume.pdf (uses Puppeteer's Chrome)
 ```
+
+The VS Code launch configuration (F5) runs `npm run export-html`.
 
 ## License
 
