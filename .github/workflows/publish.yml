@@ -5,49 +5,58 @@ on:
     branches:
       - main
 
-permissions:
-  id-token: write   # required for npm trusted publishing (OIDC)
-  contents: write   # required to create the GitHub release/tag
+permissions: {}
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # required for npm trusted publishing (OIDC)
+      contents: write   # required to create the GitHub release/tag
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           registry-url: 'https://registry.npmjs.org/'
 
-      - name: Upgrade npm (trusted publishing needs npm >= 11.5.1)
-        run: npm install -g npm@latest
+      - name: Pin npm (trusted publishing needs npm >= 11.5.1)
+        run: npm install -g npm@11.21.3
 
       - name: Install dependencies
         run: npm ci
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+
+      - name: Render check
+        run: npm test
 
       - name: Update package version
         run: |
           node -e "let pkg=require('./package.json'); \
             let [major, minor] = pkg.version.split('.'); \
-            pkg.version = major + '.' + minor + '.${{ github.run_number }}'; \
-            require('fs').writeFileSync('package.json', JSON.stringify(pkg, null, 2));"        
+            pkg.version = major + '.' + minor + '.' + process.env.RUN_NUMBER; \
+            require('fs').writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');"
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
 
       - name: Read package version
-        uses: jaywcjlove/github-action-package@main
         id: package
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Publish to npm
         run: npm publish --provenance
 
       - name: Create Release
-        uses: ncipollo/release-action@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
         with:
+          token: ${{ secrets.GITHUB_TOKEN }}
           tag: v${{ steps.package.outputs.version }}
           name: Release v${{ steps.package.outputs.version }}
           body: ${{ github.event.head_commit.message }}
